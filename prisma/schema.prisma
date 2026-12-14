@@ -23,4 +23,31 @@ model Teacher {
   prenom  String
   email   String
   bureau  String
+  createdAt DateTime
+  updatedAt DateTime
+
+
+
+   subjects  Subject[]
+}
+
+
+
+model Message {
+  id        Int      @id @default(autoincrement())
+  title     String
+  content   String
+  createdAt DateTime @default(now())
+}
+
+
+
+
+model Subject {
+  id       Int    @id @default(autoincrement())
+  code     String
+  title    String
+  hours    Int
+  teacherId Int
+    teacher   Teacher @relation(fields: [teacherId], references: [id])
 }
