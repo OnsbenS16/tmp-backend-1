@@ -1,60 +1,116 @@
 
-import { teachers } from "../data/teachers.js";
-import { Teacher } from "../models/Teacher.js";
+import { TeacherRepository } from "../repositories/TeacherRepository.js";
 
 export class TeacherService {
 
+    constructor() {
+        this.teacherRepository = new TeacherRepository();
+    }
+
     // GET : récupérer tous les enseignants
-    findAll() {
-        return teachers;
+    async findAll() {
+        return await this.teacherRepository.findAll();
     }
 
-    // GET : rechercher par ID
-    findById(id) {
-        return teachers.find(t => t.id === id);
-    }
+    // GET : rechercher un enseignant par ID
+    async findById(id) {
+        const teacher = await this.teacherRepository.findById(id);
 
-    // POST : ajouter un enseignant
-    create(nom, prenom) {
-
-        const id = teachers.length > 0
-            ? Math.max(...teachers.map(t => t.id)) + 1
-            : 1;
-
-        const teacher = new Teacher(id, nom, prenom);
-
-        teachers.push(teacher);
+        if (!teacher) {
+            return null;
+        }
 
         return teacher;
     }
 
+    // POST : créer un enseignant
+    async create(nom, prenom, email, bureau) {
+
+        if (!nom || !prenom || !email || !bureau) {
+            throw new Error("Tous les champs sont obligatoires");
+        }
+
+        const existingTeacher =
+            await this.teacherRepository.findByEmail(email);
+
+        if (existingTeacher) {
+            throw new Error("Cet email est déjà utilisé");
+        }
+
+        return await this.teacherRepository.create(
+            nom,
+            prenom,
+            email,
+            bureau
+        );
+    }
+
     // PUT : modifier un enseignant
-    update(id, nom, prenom) {
+    async update(id, nom, prenom, email, bureau) {
 
-        const index = teachers.findIndex(t => t.id === id);
+        const teacher = await this.findById(id);
 
-        if (index === -1) {
+        if (!teacher) {
             return null;
         }
 
-        teachers[index].nom = nom;
-        teachers[index].prenom = prenom;
+        const existingTeacher =
+            await this.teacherRepository.findByEmail(email);
 
-        return teachers[index];
+        if (existingTeacher && existingTeacher.id !== Number(id)) {
+            throw new Error("Cet email est déjà utilisé");
+        }
+
+        return await this.teacherRepository.update(
+            id,
+            nom,
+            prenom,
+            email,
+            bureau
+        );
     }
 
     // DELETE : supprimer un enseignant
-    delete(id) {
+    async delete(id) {
 
-        const index = teachers.findIndex(t => t.id === id);
+        const teacher = await this.findById(id);
 
-        if (index === -1) {
+        if (!teacher) {
             return false;
         }
 
-        teachers.splice(index, 1);
+        await this.teacherRepository.delete(id);
 
         return true;
     }
+
+    // BONUS : rechercher par email
+    async findByEmail(email) {
+        return await this.teacherRepository.findByEmail(email);
+    }
+
+    // BONUS : rechercher par bureau
+    async findByOffice(bureau) {
+        return await this.teacherRepository.findByOffice(bureau);
+    }
+
+
+
+/*
+
+async findAllWithFilters(bureau, sort) {
+    return await this.teacherRepository.findAllWithFilters(bureau, sort);
+}
+
+}*/
+
+
+
+
+async findAllWithFilters(bureau, sort) {
+    console.log("TeacherRepository :", this.teacherRepository);
+
+    return await this.teacherRepository.findAllWithFilters(bureau, sort);
+}
 
 }

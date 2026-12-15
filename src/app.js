@@ -115,6 +115,7 @@ import teacherRoutes from "./routes/teacherRoutes.js";
 import subjectRoutes from "./routes/subjectRoutes.js";
 import messageRoutes from "./routes/messageRoutes.js";
 
+
 import { config } from "./config.js";
 import { Logger } from "./utils/Logger.js";
 
@@ -186,6 +187,17 @@ app.use((req, res) => {
         message: "Route not found"
     });
 });
+
+
+
+app.use((err, req, res, next) => {
+    Logger.error(err.message);
+
+    res.status(500).json({
+        message: "Internal Server Error"
+    });
+});
+
 
 // Démarrage du serveur
 app.listen(PORT, () => {
